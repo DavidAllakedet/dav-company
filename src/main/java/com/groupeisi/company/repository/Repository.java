@@ -24,7 +24,6 @@ public class Repository <T> implements  IRepository <T>{
             transaction = session.beginTransaction();
             session.save(t);
             transaction.commit();
-            //session.flush();
             return true;
         } catch (Exception e) {
             logger.error("error, ", e);
