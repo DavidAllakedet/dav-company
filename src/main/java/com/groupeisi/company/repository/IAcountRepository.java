@@ -1,4 +1,7 @@
 package com.groupeisi.company.repository;
 
-public interface IAcountRepository {
+import com.groupeisi.company.entities.AccountEntity;
+
+public interface IAcountRepository extends IRepository <AccountEntity>{
+    AccountEntity login(String username, String password);
 }
