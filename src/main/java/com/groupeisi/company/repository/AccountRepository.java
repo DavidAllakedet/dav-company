@@ -2,7 +2,7 @@ package com.groupeisi.company.repository;
 
 import com.groupeisi.company.entities.AccountEntity;
 
-public class AccountRepository extends Repository<AccountEntity> implements IAcountRepository{
+public class AccountRepository extends Repository<AccountEntity> implements IAcountRepository {
 
     @Override
     public AccountEntity login(String username, String password) {
