@@ -1,3 +1,6 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,6 +53,10 @@
 							<i class="fa fa-lock" aria-hidden="true"></i>
 						</span>
                 </div>
+
+                <c:if test="${message != null}">
+                    <span style="color:red"> ${message} </span>
+                </c:if>
 
                 <div class="container-login100-form-btn">
                     <button class="login100-form-btn">

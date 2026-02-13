@@ -1,5 +1,12 @@
 package com.groupeisi.company.controllers;
 
+import com.groupeisi.company.config.HibernateUtil;
+import com.groupeisi.company.dto.AccountDto;
+import com.groupeisi.company.services.IAccountService;
+import com.groupeisi.company.services.impl.AccountServiceImpl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import javax.servlet.ServletConfig;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
@@ -10,22 +17,40 @@ import javax.servlet.annotation.WebServlet;
 
 @WebServlet(name="login", value = "/login")
 public class LoginController extends HttpServlet {
+
+    private IAccountService accountService;
+    private static Logger logger = LoggerFactory.getLogger(HibernateUtil.class);
+
     @Override
     public void init(ServletConfig config) throws ServletException {
-        super.init(config);
+        accountService = new AccountServiceImpl();
     }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        super.doGet(req, resp);
+        if (req.getParameter("auth") != null){
+            if (req.getParameter("auth").equals("no")){
+                req.setAttribute("message", "Email ou mot de passe incorect.");
+            }
+        }
+        req.getRequestDispatcher("index.jsp").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String email = req.getParameter("email");
         String password = req.getParameter("password");
-        resp.setContentType("text/html;charset=utf-8");
+        try{
 
-        resp.getWriter().println(email);
+            AccountDto accountDto = accountService.login(email, password);
+            if (accountDto != null) {
+                req.getSession().setAttribute("account", accountDto);
+                resp.sendRedirect(req.getContextPath()+"/welcome");
+            }else {
+                resp.sendRedirect(req.getContextPath()+"/login?auth=no");
+            }
+        }catch (Exception e){
+            logger.error(e.getMessage());
+        }
     }
 }
