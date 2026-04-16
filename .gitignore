@@ -3,3 +3,9 @@
 target
 .project
 .idea
+HELP-US-OUT.txt
+task_complete.log
+HIBERNATE_MYSQL_PHPMYADMIN_FIXES_SUMMARY.md
+docker-compose.yml
+dockerfile
+/src/main/resources/logback.xml
