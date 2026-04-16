@@ -36,7 +36,7 @@ public class HibernateUtil {
                 settings.put(AvailableSettings.USER, reader.getProperty("db.username"));
                 settings.put(AvailableSettings.PASS, reader.getProperty("db.password"));
 
-                settings.put(AvailableSettings.DIALECT, "org.hibernate.dialect.MySQL8Dialect");
+                settings.put(AvailableSettings.DIALECT, "org.hibernate.dialect.MySQLDialect");
                 //cette ligne est très importante: elle precise le mode de mise a jours de la bd
                 settings.put(AvailableSettings.HBM2DDL_AUTO, "update");
 

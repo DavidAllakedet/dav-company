@@ -20,7 +20,7 @@ public class AccountServiceImpl implements IAccountService {
     @Override
     public AccountDto getAccount(String username) {
         try {
-            AccountEntity accountEntity = iAcountRepository.find(username, new AccountEntity());
+            AccountEntity accountEntity = iAcountRepository.find(username);
 
             if (accountEntity != null) {
                 return accountMapper.toAccountDto(accountEntity);
@@ -41,7 +41,7 @@ public class AccountServiceImpl implements IAccountService {
             if (result) {
                 return accountDto;
             } else {
-                return null;
+                throw new RuntimeException("Failed to create account");
             }
         } catch (Exception e) {
             logger.error(e.getMessage());
@@ -57,7 +57,7 @@ public class AccountServiceImpl implements IAccountService {
             if (result) {
                 return accountDto;
             } else {
-                return null;
+                throw new RuntimeException("Failed to update account");
             }
         } catch (Exception e) {
             logger.error(e.getMessage());
@@ -68,7 +68,7 @@ public class AccountServiceImpl implements IAccountService {
     @Override
     public boolean deleteAccount(String username) {
         try {
-            return iAcountRepository.delete(username, new AccountEntity());
+            return iAcountRepository.delete(username);
         } catch (Exception e) {
             logger.error(e.getMessage());
             return false;
@@ -94,7 +94,7 @@ public class AccountServiceImpl implements IAccountService {
     @Override
     public List<AccountDto> getAllAccounts() {
         try {
-            List<AccountEntity> accountEntity = iAcountRepository.all(new AccountEntity());
+            List<AccountEntity> accountEntity = iAcountRepository.all();
 
             return accountMapper.toListAccountDto(accountEntity);
         } catch (Exception e) {

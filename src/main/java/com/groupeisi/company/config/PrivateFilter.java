@@ -40,10 +40,21 @@ public class PrivateFilter implements Filter {
 
         // on r´ecup`ere la m´ethode HTTP utilis´ee (GET ou POST)
         String method = req.getMethod();
-        if (account != null || chemin.equals("/") || chemin.equals("/login")|| chemin.equals("/sigup") || chemin.equals("/logout") || chemin.equals("/index.jsp") || chemin.equals("/login") && method.equalsIgnoreCase("POST") || chemin.equals("/singup") && method.equalsIgnoreCase("POST") || chemin.startsWith("/public/"))
-            chain.doFilter(request, response);
-        else
-            res.sendRedirect(req.getContextPath());//retourne le chemin racine de l'application
+        if (
+        account != null ||
+        chemin.equals("/") ||
+        chemin.equals("/login") ||
+        chemin.equals("/signup") ||
+        chemin.equals("/logout") ||
+        chemin.equals("/index.jsp") ||
+        chemin.startsWith("/public/") ||
+        (chemin.equals("/login") && method.equalsIgnoreCase("POST")) ||
+        (chemin.equals("/signup") && method.equalsIgnoreCase("POST"))
+) {
+    chain.doFilter(request, response);
+} else {
+    res.sendRedirect(req.getContextPath() + "/login");
+}//retourne le chemin racine de l'application
     }
 
 

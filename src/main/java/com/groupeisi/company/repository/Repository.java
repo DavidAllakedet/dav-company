@@ -1,7 +1,6 @@
 package com.groupeisi.company.repository;
 
 import com.groupeisi.company.config.HibernateUtil;
-import net.bytebuddy.asm.Advice;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.slf4j.Logger;
@@ -12,67 +11,99 @@ import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Root;
 import java.util.List;
 
+public abstract class Repository<T> implements IRepository<T> {
 
-public class Repository <T> implements  IRepository <T>{
-    protected Session session = HibernateUtil.getSessionFactory().openSession();
-    Transaction transaction = null;
-    private static Logger logger= LoggerFactory.getLogger(HibernateUtil.class);
+    private static final Logger logger = LoggerFactory.getLogger(Repository.class);
 
     @Override
     public boolean create(T t) {
-        try {
-            transaction = session.beginTransaction();
-            session.save(t);
-            transaction.commit();
+        Transaction tx = null;
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+            tx = session.beginTransaction();
+            session.persist(t);
+            tx.commit();
+
             return true;
+
         } catch (Exception e) {
-            logger.error("error, ", e);
+            if (tx != null) tx.rollback();
+            logger.error("Create error", e);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean delete(String id) {
+        Transaction tx = null;
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+            tx = session.beginTransaction();
+
+            T entity = session.get(getEntityClass(), id);
+
+            if (entity != null) {
+                session.remove(entity);
+            }
+
+            tx.commit();
+            return true;
+
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            logger.error("Delete error", e);
             return false;
         }
     }
 
     @Override
     public boolean delete(String id, T t) {
-        try {
-            transaction = session.beginTransaction();
-            session.delete(session.get(t.getClass(), id));
-            transaction.commit();
-            return true;
-        } catch (Exception e2) {
-            return false;
-        }
+        return delete(id);
     }
 
     @Override
     public boolean update(T t) {
-        try {
-            transaction = session.beginTransaction();
+        Transaction tx = null;
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+            tx = session.beginTransaction();
             session.merge(t);
-            transaction.commit();
+            tx.commit();
+
             return true;
-        } catch (Exception e2) {
+
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            logger.error("Update error", e);
             return false;
         }
     }
 
     @Override
-    public T find(String id, T t) {
-        return (T) session.get(t.getClass(), id);
+    public T find(String id) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.get(getEntityClass(), id);
+        }
     }
 
     @Override
-    public List<T>  all(T t) {
-        //return session.createQuery("SELECT t FROM " + T + " " + t).getResultList();
-        CriteriaQuery<T> cq = (CriteriaQuery<T>) getCriteriaBuilder().createQuery(t.getClass());
-        Root<T> root = (Root<T>) cq.from(t.getClass());
-        cq.select(root);
+    public List<T> all() {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
-        return session.createQuery(cq).getResultList();
+            CriteriaBuilder cb = session.getCriteriaBuilder();
+            CriteriaQuery<T> cq = cb.createQuery(getEntityClass());
+            Root<T> root = cq.from(getEntityClass());
+
+            cq.select(root);
+
+            return session.createQuery(cq).getResultList();
+        }
     }
 
-    private CriteriaBuilder getCriteriaBuilder() {
-        return session.getCriteriaBuilder();
+    protected Class<T> getEntityClass() {
+        return (Class<T>) ((java.lang.reflect.ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[0];
     }
-
-
 }

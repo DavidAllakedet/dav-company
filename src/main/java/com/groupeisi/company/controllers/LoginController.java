@@ -7,20 +7,20 @@ import com.groupeisi.company.services.impl.AccountServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+
 import javax.servlet.ServletConfig;
 import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import javax.servlet.annotation.WebServlet;
 
 @WebServlet(name="login", value = "/login")
 public class LoginController extends HttpServlet {
 
     private IAccountService accountService;
-    private static Logger logger = LoggerFactory.getLogger(HibernateUtil.class);
-
+private static Logger logger = LoggerFactory.getLogger(LoginController.class);
     @Override
     public void init(ServletConfig config) throws ServletException {
         accountService = new AccountServiceImpl();
@@ -44,10 +44,10 @@ public class LoginController extends HttpServlet {
 
             AccountDto accountDto = accountService.login(email, password);
             if (accountDto != null) {
-                req.getSession().setAttribute("account", accountDto);
-                resp.sendRedirect(req.getContextPath()+"/welcome");
-            }else {
-                resp.sendRedirect(req.getContextPath()+"/login?auth=no");
+                req.getSession(true).setAttribute("account", accountDto);
+                resp.sendRedirect(req.getContextPath() + "/welcome");
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/login?auth=no");
             }
         }catch (Exception e){
             logger.error(e.getMessage());
