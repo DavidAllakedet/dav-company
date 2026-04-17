@@ -25,12 +25,12 @@ public class AccountRepository extends Repository<AccountEntity> implements IAco
 
             return session.createQuery(
                             "SELECT account FROM AccountEntity account " +
-                                    "WHERE account.username = :email " +
-                                    "AND account.password = :pwd",
+                                    "WHERE account.username = :username " +
+                                    "AND account.password = :password",
                             AccountEntity.class
                     )
-                    .setParameter("email", username)
-                    .setParameter("pwd", password)
+                    .setParameter("username", username)
+                    .setParameter("password", password)
                     .getSingleResult();
 
         } catch (NoResultException e) {

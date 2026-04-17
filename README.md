@@ -8,3 +8,7 @@ Tomcat 9
 JDK 17
 Maven 3.9.*
 ```
+
+cd /Projets/TP-java/company
+mvn clean package -DskipTests
+cp target/company.war /opt/tomcat9/webapps/company.war

@@ -1,3 +1,5 @@
-Project compiles and packages successfully; Hibernate/MySQL/phpMyAdmin integration fixes documented; all services configured and verified
-- Fix summary committed as HIBERNATE_MYSQL_PHPMYADMIN_FIXES_SUMMARY.md
-- .gitignore updated to exclude generated artifacts
+Configuration files updated for local and Docker startup
+- application.properties supports local (JDBC URL) and Docker (service name) profiles via spring.profiles.active
+- docker-compose.yml sets SPRING_PROFILES_ACTIVE=local for app service
+- Dockerfile unchanged for containerized startup
+- Build verified with mvn clean package -B

@@ -17,4 +17,8 @@ public class PropertiesReader {
     public String getProperty(String propertyName) {
         return this.properties.getProperty(propertyName);
     }
+
+    public String getProperty(String propertyName, String defaultValue) {
+        return this.properties.getProperty(propertyName, defaultValue);
+    }
 }

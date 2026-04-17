@@ -38,19 +38,22 @@ private static Logger logger = LoggerFactory.getLogger(LoginController.class);
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String email = req.getParameter("email");
+        String username = req.getParameter("username");
         String password = req.getParameter("password");
-        try{
 
-            AccountDto accountDto = accountService.login(email, password);
+        logger.info("Login attempt: username={}, password length={}", username, password != null ? password.length() : 0);
+
+        try {
+            AccountDto accountDto = accountService.login(username, password);
             if (accountDto != null) {
                 req.getSession(true).setAttribute("account", accountDto);
                 resp.sendRedirect(req.getContextPath() + "/welcome");
             } else {
                 resp.sendRedirect(req.getContextPath() + "/login?auth=no");
             }
-        }catch (Exception e){
-            logger.error(e.getMessage());
+        } catch (Exception e) {
+            logger.error("Login error", e);
+            resp.sendRedirect(req.getContextPath() + "/login?auth=no");
         }
     }
 }
